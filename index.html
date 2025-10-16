@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Ekonomi X - Pengaruh AI</title>
+    <style>
+        /* ============================== */
+        /* 1. STYLING DASAR DAN FONT      */
+        /* ============================== */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f9; /* Biru muda sangat lembut */
+            color: #333;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ============================== */
+        /* 2. KONTAINER UTAMA             */
+        /* ============================== */
+        .quiz-container {
+            width: 90%;
+            max-width: 650px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 51, 102, 0.1); /* Bayangan lembut biru tua */
+            padding: 30px;
+            transition: all 0.5s ease-in-out;
+            border-top: 5px solid #007bff; /* Garis elegan biru */
+        }
+
+        h1 {
+            color: #007bff; /* Biru utama */
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            border-bottom: 2px solid #e0eaf0;
+            padding-bottom: 10px;
+        }
+
+        /* ============================== */
+        /* 3. PERTANYAAN DAN OPSI (CARD)  */
+        /* ============================== */
+        .question-card {
+            background-color: #ffffff;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05); /* Bayangan lembut */
+            border: 1px solid #e9ecef;
+            min-height: 200px;
+            /* Animasi Transisi Halus */
+            transition: opacity 0.4s ease-in-out, transform 0.4s ease-in-out;
+        }
+
+        .question-text {
+            font-size: 1.15em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .options label {
+            display: block;
+            margin-bottom: 15px;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border: 1px solid #ced4da;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: #f8f9fa;
+        }
+
+        .options label:hover {
+            background-color: #e9f5ff; /* Efek hover biru muda */
+            border-color: #007bff;
+        }
+        
+        /* Menyembunyikan radio button bawaan */
+        .options input[type="radio"] {
+            display: none;
+        }
+
+        /* Styling saat opsi dipilih */
+        .options input[type="radio"]:checked + span {
+            background-color: #007bff; /* Biru cerah saat dipilih */
+            color: white;
+            border-color: #007bff;
+            font-weight: 500;
+            transform: translateY(-2px);
+            box-shadow: 0 3px 8px rgba(0, 123, 255, 0.3);
+        }
+
+        .options input[type="radio"] + span {
+             display: block;
+             padding: 0;
+             border-radius: 4px;
+             transition: all 0.3s ease;
+             background: none;
+             color: #333;
+        }
+
+        /* Huruf Opsi (A, B, C, D) */
+        .options span strong {
+            display: inline-block;
+            width: 25px;
+            height: 25px;
+            line-height: 25px;
+            text-align: center;
+            border-radius: 50%;
+            background-color: #e9ecef;
+            color: #007bff;
+            margin-right: 10px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        /* Mengubah warna latar belakang huruf opsi saat dipilih */
+        .options input[type="radio"]:checked + span strong {
+            background-color: white;
+            color: #007bff;
+        }
+
+
+        /* ============================== */
+        /* 4. NAVIGASI DAN PROGRES        */
+        /* ============================== */
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        .nav-button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: background-color 0.3s ease, transform 0.1s;
+        }
+
+        #prevBtn {
+            background-color: #6c757d; /* Abu-abu netral */
+            color: white;
+        }
+
+        #prevBtn:hover {
+            background-color: #5a6268;
+        }
+
+        #nextBtn, #submitBtn {
+            background-color: #007bff; /* Biru utama */
+            color: white;
+        }
+
+        #nextBtn:hover, #submitBtn:hover {
+            background-color: #0056b3;
+            transform: translateY(-1px);
+        }
+        
+        /* Styling untuk tombol non-aktif */
+        .nav-button:disabled {
+            background-color: #c0c0c0 !important;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .progress-bar-container {
+            flex-grow: 1;
+            margin: 0 20px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            height: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: #28a745; /* Hijau untuk progres */
+            width: 0%;
+            transition: width 0.4s ease-in-out;
+        }
+        
+        .progress-text {
+            font-weight: 600;
+            color: #007bff;
+            text-align: center;
+            margin-top: 5px;
+        }
+
+        /* ============================== */
+        /* 5. HASIL AKHIR                 */
+        /* ============================== */
+        #results {
+            text-align: center;
+            padding: 30px;
+            border-radius: 10px;
+            background-color: #e6f0ff; /* Background biru sangat muda untuk hasil */
+            border: 2px dashed #007bff;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        #results h2 {
+            color: #28a745; /* Hijau sukses */
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+        
+        #results p {
+            font-size: 1.3em;
+            font-weight: 500;
+            color: #333;
+        }
+
+        /* ============================== */
+        /* 6. ANIMASI TRANSISI            */
+        /* ============================== */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsif */
+        @media (max-width: 600px) {
+            .quiz-container {
+                padding: 20px;
+            }
+            .navigation {
+                flex-direction: column;
+            }
+            .nav-button {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+            .progress-bar-container {
+                margin: 15px 0;
+                width: 100%;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <h1>Kuis Ekonomi Kelas X: Dampak AI</h1>
+
+        <div id="quiz">
+            </div>
+
+        <div class="navigation">
+            <button id="prevBtn" class="nav-button" disabled>« Sebelumnya</button>
+            
+            <div class="progress-bar-container">
+                <div id="progressBar" class="progress-bar"></div>
+            </div>
+
+            <button id="nextBtn" class="nav-button">Selanjutnya »</button>
+        </div>
+        <div class="progress-text">
+             Soal <span id="currentQuestionNumber">1</span> dari <span id="totalQuestions">10</span>
+        </div>
+
+        <div id="results" style="display: none;">
+            <h2>🎉 Selesai! 🎉</h2>
+            <p id="scoreText">Skor Anda: 0 dari 10</p>
+        </div>
+
+    </div>
+
+    <script>
+        // ==============================
+        // 1. DATA SOAL                   
+        // ==============================
+        const quizQuestions = [
+            {
+                question: "Istilah Kecerdasan Buatan (AI) mengacu pada kemampuan sistem komputer untuk melakukan tugas yang biasanya membutuhkan kecerdasan manusia. Dalam konteks ekonomi, AI paling sering digunakan untuk meningkatkan apa?",
+                options: {
+                    A: "Pengurangan biaya produksi dan efisiensi operasional.",
+                    B: "Kesenjangan pendapatan antara pekerja berkeahlian tinggi dan rendah.",
+                    C: "Jumlah jam kerja standar per minggu.",
+                    D: "Penciptaan mata uang digital baru."
+                },
+                answer: "A"
+            },
+            {
+                question: "Apa yang merupakan dampak negatif potensial paling signifikan dari adopsi AI secara luas di pasar tenaga kerja?",
+                options: {
+                    A: "Peningkatan permintaan untuk kursus memasak.",
+                    B: "Risiko pengangguran struktural akibat otomatisasi pekerjaan rutin.",
+                    C: "Penurunan harga komoditas pertanian.",
+                    D: "Peningkatan suku bunga acuan bank sentral."
+                },
+                answer: "B"
+            },
+            {
+                question: "Dalam teori pertumbuhan ekonomi, integrasi AI ke dalam proses manufaktur dan layanan dikategorikan sebagai faktor apa?",
+                options: {
+                    A: "Pertumbuhan populasi.",
+                    B: "Kenaikan konsumsi rumah tangga.",
+                    C: "Kemajuan teknologi (Technology Progress).",
+                    D: "Eksploitasi sumber daya alam."
+                },
+                answer: "C"
+            },
+            {
+                question: "AI sering digunakan dalam bidang keuangan (Fintech) untuk *credit scoring* dan deteksi penipuan. Manfaat utamanya bagi bank dan lembaga keuangan adalah...",
+                options: {
+                    A: "Meningkatkan risiko kredit bank.",
+                    B: "Mempercepat waktu persetujuan pinjaman dan mengurangi risiko *default*.",
+                    C: "Menghilangkan kebutuhan akan regulasi pemerintah.",
+                    D: "Mempersulit akses pinjaman bagi semua kalangan."
+                },
+                answer: "B"
+            },
+            {
+                question: "Konsep 'ekonomi gig' (gig economy) yang didukung oleh platform AI (seperti aplikasi transportasi online atau jasa lepas) memiliki karakteristik utama berupa...",
+                options: {
+                    A: "Pekerjaan penuh waktu dengan jaminan sosial lengkap.",
+                    B: "Peningkatan jumlah pekerja kontrak, paruh waktu, dan independen.",
+                    C: "Penurunan total jam kerja secara global.",
+                    D: "Model bisnis yang sepenuhnya terpusat dan non-digital."
+                },
+                answer: "B"
+            },
+            {
+                question: "Untuk menghadapi tantangan otomatisasi oleh AI, strategi ekonomi yang paling efektif yang harus diterapkan oleh pekerja adalah...",
+                options: {
+                    A: "Menuntut larangan total penggunaan AI di tempat kerja.",
+                    B: "Fokus pada keterampilan *hard skill* lama yang teruji.",
+                    C: "Melakukan *reskilling* dan *upskilling* di bidang yang membutuhkan kreativitas, interaksi manusia, dan pemecahan masalah kompleks.",
+                    D: "Pindah ke sektor pertanian tradisional."
+                },
+                answer: "C"
+            },
+            {
+                question: "AI dapat membantu perusahaan membuat keputusan harga dan inventaris yang lebih baik. Hal ini secara langsung meningkatkan ... perusahaan.",
+                options: {
+                    A: "Volatilitas harga jual.",
+                    B: "Efisiensi dan profitabilitas.",
+                    C: "Biaya pemasaran tradisional.",
+                    D: "Ketergantungan pada tenaga kerja manual."
+                },
+                answer: "B"
+            },
+            {
+                question: "Apa yang dimaksud dengan 'produktivitas' dalam konteks ekonomi, yang seringkali ditingkatkan secara drastis oleh adopsi AI?",
+                options: {
+                    A: "Total keuntungan perusahaan per tahun.",
+                    B: "Jumlah output yang dihasilkan per unit input (misalnya per jam kerja).",
+                    C: "Kenaikan harga barang dan jasa (inflasi).",
+                    D: "Jumlah total karyawan di suatu negara."
+                },
+                answer: "B"
+            },
+            {
+                question: "Dalam konteks Gini Ratio (ukuran kesenjangan pendapatan), penggunaan AI yang eksklusif oleh perusahaan besar berpotensi menyebabkan...",
+                options: {
+                    A: "Peningkatan pemerataan pendapatan.",
+                    B: "Penurunan tingkat pengangguran alamiah.",
+                    C: "Pelebaran kesenjangan ekonomi (ketimpangan).",
+                    D: "Stabilitas nilai tukar mata uang."
+                },
+                answer: "C"
+            },
+            {
+                question: "Kebijakan pemerintah yang paling tepat untuk memitigasi dampak buruk AI terhadap pasar kerja adalah...",
+                options: {
+                    A: "Menurunkan pajak penghasilan pekerja manual.",
+                    B: "Investasi besar-besaran dalam program pendidikan vokasi dan pelatihan teknologi digital.",
+                    C: "Mencetak uang sebanyak-banyaknya untuk subsidi.",
+                    D: "Melarang impor produk berbasis teknologi tinggi."
+                },
+                answer: "B"
+            }
+        ];
+
+        // ==============================
+        // 2. VARIABEL GLOBAL             
+        // ==============================
+        let currentQuestionIndex = 0; // Indeks soal yang sedang ditampilkan
+        let userAnswers = Array(quizQuestions.length).fill(null); // Array untuk menyimpan jawaban pengguna
+        const quizContainer = document.getElementById('quiz');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressBar = document.getElementById('progressBar');
+        const resultsDiv = document.getElementById('results');
+        const totalQuestionsSpan = document.getElementById('totalQuestions');
+        const currentQuestionNumberSpan = document.getElementById('currentQuestionNumber');
+
+        totalQuestionsSpan.textContent = quizQuestions.length;
+
+        // ==============================
+        // 3. FUNGSI UTAMA                
+        // ==============================
+
+        /**
+         * Fungsi untuk merender (menampilkan) soal berdasarkan indeks.
+         */
+        function renderQuestion() {
+            // Animasi: Fade out konten lama sebelum render yang baru
+            quizContainer.style.opacity = 0;
+            quizContainer.style.transform = 'translateY(10px)';
+            
+            // Atur waktu tunggu sebentar untuk transisi
+            setTimeout(() => {
+                const qData = quizQuestions[currentQuestionIndex];
+                let html = `<div class="question-card" id="q-${currentQuestionIndex}">
+                                <div class="question-text">
+                                    ${currentQuestionIndex + 1}. ${qData.question}
+                                </div>
+                                <div class="options">`;
+
+                // Iterasi opsi jawaban
+                for (const key in qData.options) {
+                    const isChecked = userAnswers[currentQuestionIndex] === key ? 'checked' : '';
+                    html += `
+                        <label>
+                            <input type="radio" name="question-${currentQuestionIndex}" value="${key}" ${isChecked} onchange="saveAnswer(${currentQuestionIndex}, this.value)">
+                            <span><strong>${key}</strong> ${qData.options[key]}</span>
+                        </label>
+                    `;
+                }
+
+                html += `</div></div>`;
+                quizContainer.innerHTML = html;
+
+                // Animasi: Fade in konten baru
+                quizContainer.style.opacity = 1;
+                quizContainer.style.transform = 'translateY(0)';
+                
+                updateNavigationButtons();
+                updateProgress();
+                
+            }, 200); // Waktu yang sama dengan durasi transisi opacity
+        }
+
+        /**
+         * Menyimpan jawaban pengguna ke array userAnswers.
+         * @param {number} index - Indeks soal.
+         * @param {string} answer - Jawaban yang dipilih (A, B, C, D).
+         */
+        function saveAnswer(index, answer) {
+            userAnswers[index] = answer;
+            // Setelah menjawab, secara otomatis pindah ke soal berikutnya jika belum selesai
+            if (index < quizQuestions.length - 1) {
+                // Beri sedikit jeda agar pengguna melihat opsi yang terpilih
+                setTimeout(() => {
+                    currentQuestionIndex++;
+                    renderQuestion();
+                }, 300);
+            }
+        }
+        
+        /**
+         * Menghitung dan menampilkan hasil skor akhir.
+         */
+        function calculateAndDisplayResult() {
+            let score = 0;
+            for (let i = 0; i < quizQuestions.length; i++) {
+                if (userAnswers[i] === quizQuestions[i].answer) {
+                    score++;
+                }
+            }
+
+            // Sembunyikan kuis dan tombol navigasi
+            document.getElementById('quiz').style.display = 'none';
+            document.querySelector('.navigation').style.display = 'none';
+            document.querySelector('.progress-text').style.display = 'none';
+
+            // Tampilkan hasil
+            resultsDiv.style.display = 'block';
+            document.getElementById('scoreText').textContent = `Skor Anda: ${score} dari ${quizQuestions.length}`;
+            
+            // Tambahkan pesan motivasi/evaluasi
+            if (score === quizQuestions.length) {
+                resultsDiv.querySelector('h2').innerHTML = "🌟 Sempurna! Anda Menguasai Materi! 🌟";
+                document.getElementById('scoreText').style.color = '#007bff';
+            } else if (score >= quizQuestions.length * 0.7) {
+                 resultsDiv.querySelector('h2').innerHTML = "✅ Bagus! Pertahankan! ✅";
+                 document.getElementById('scoreText').style.color = '#28a745';
+            } else {
+                 resultsDiv.querySelector('h2').innerHTML = "💡 Perlu Latihan Lebih Lanjut 💡";
+                 document.getElementById('scoreText').style.color = '#dc3545';
+            }
+        }
+        
+        /**
+         * Mengatur status tombol 'Sebelumnya' dan 'Selanjutnya'/'Selesai'.
+         */
+        function updateNavigationButtons() {
+            // Tombol 'Sebelumnya'
+            prevBtn.disabled = currentQuestionIndex === 0;
+
+            // Tombol 'Selanjutnya' atau 'Selesai'
+            if (currentQuestionIndex === quizQuestions.length - 1) {
+                nextBtn.textContent = 'Selesai & Lihat Skor';
+                nextBtn.id = 'submitBtn';
+                nextBtn.removeEventListener('click', nextQuestion); // Hapus listener lama
+                nextBtn.addEventListener('click', calculateAndDisplayResult); // Tambahkan listener baru
+            } else {
+                // Jika sudah melewati tombol Selesai, kembalikan ke Next
+                 if (nextBtn.id === 'submitBtn') {
+                    nextBtn.textContent = 'Selanjutnya »';
+                    nextBtn.id = 'nextBtn';
+                    nextBtn.removeEventListener('click', calculateAndDisplayResult);
+                    nextBtn.addEventListener('click', nextQuestion);
+                }
+            }
+            // Nonaktifkan 'Selanjutnya' jika belum menjawab
+            nextBtn.disabled = userAnswers[currentQuestionIndex] === null && currentQuestionIndex < quizQuestions.length - 1;
+            
+            // Update nomor soal
+            currentQuestionNumberSpan.textContent = currentQuestionIndex + 1;
+        }
+
+        /**
+         * Mengupdate progres bar.
+         */
+        function updateProgress() {
+            const progress = ((currentQuestionIndex + 1) / quizQuestions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        // ==============================
+        // 4. EVENT LISTENER              
+        // ==============================
+        
+        function nextQuestion() {
+            if (currentQuestionIndex < quizQuestions.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+            }
+        }
+
+        prevBtn.addEventListener('click', prevQuestion);
+        nextBtn.addEventListener('click', nextQuestion);
+
+        // ==============================
+        // 5. INISIALISASI APLIKASI       
+        // ==============================
+        document.addEventListener('DOMContentLoaded', renderQuestion);
+    </script>
+
+</body>
+</html>
